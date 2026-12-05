@@ -22,7 +22,7 @@ If ($hash -ne $sha256sum) {
 wsl.exe --import $Distro $InstallLocation $tarball --version 2
 wsl.exe -d $Distro apt update
 wsl.exe -d $Distro env DEBIAN_FRONTEND=noninteractive apt install -y ubuntu-wsl
-wsl.exe -d $Distro /bin/bash -c "( echo [boot]; echo systemd=true ) >> /etc/wsl.conf"
+wsl.exe -d $Distro /bin/bash -c "( echo [boot]; echo systemd=true; echo [interop]; echo enabled=false; echo appendWindowsPath=false ) >> /etc/wsl.conf"
 wsl.exe -t $Distro
 
 $scriptsdir = Join-Path $PSScriptRoot "scripts"
@@ -33,7 +33,7 @@ Get-ChildItem $scriptsdir -Filter *.sh | Sort-Object -Property FullName | Foreac
   # skipped silently.
   (Get-Content $_.FullName) -join "`n" | wsl.exe -d $Distro /bin/bash -c "cat > /root/provision.sh"
   If ($LASTEXITCODE -ne 0) { Write-Error "Failed to copy $($_.Name) into $Distro." }
-  wsl.exe -d $Distro /bin/bash -l /root/provision.sh
+  wsl.exe -d $Distro --cd /root /bin/bash -l /root/provision.sh
   If ($LASTEXITCODE -ne 0) { Write-Error "$($_.Name) failed with exit code $LASTEXITCODE." }
   wsl.exe -d $Distro rm -f /root/provision.sh
 }
