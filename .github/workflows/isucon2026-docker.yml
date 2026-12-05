@@ -1,16 +1,16 @@
-name: CI - isucon2026
+name: CI - isucon2026-docker
 
 on:
   push:
     branches: ["main"]
     paths:
-      - 'isucon2026/**'
-      - '.github/workflows/isucon2026.yml'
+      - 'isucon2026-docker/**'
+      - '.github/workflows/isucon2026-docker.yml'
   pull_request:
     branches: ["main"]
     paths:
-      - 'isucon2026/**'
-      - '.github/workflows/isucon2026.yml'
+      - 'isucon2026-docker/**'
+      - '.github/workflows/isucon2026-docker.yml'
   workflow_dispatch:
 
 jobs:
@@ -23,8 +23,8 @@ jobs:
       - run: Set-ExecutionPolicy RemoteSigned -Scope Process
       - name: build
         run: |
-          cd isucon2026
-          .\build.ps1 isucon2026 .\isucon2026
+          cd isucon2026-docker
+          .\build.ps1 isucon2026-docker .\isucon2026-docker
       - name: bench
         run: |
-          wsl.exe -d isucon2026 -u isucon --cd '~' /bin/bash -c "./bench -target http://127.0.0.1:18090 -duration 25s -users 1"
+          wsl.exe -d isucon2026-docker -u isucon --cd '~' /bin/bash -c "./bench -target http://127.0.0.1:18090 -duration 25s -users 1"

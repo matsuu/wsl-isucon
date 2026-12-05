@@ -1,4 +1,4 @@
-# wsl-isucon/isucon2026
+# wsl-isucon/isucon2026-standalone
 
 ## Overview
 
@@ -16,8 +16,8 @@ PowerShellでこのディレクトリへ移動し、ディストリビューシ�
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-./build.ps1 -Distro isucon2026 -InstallLocation "$env:LOCALAPPDATA\WSL\isucon2026"
-wsl.exe -d isucon2026 -u isucon
+./build.ps1 -Distro isucon2026-standalone -InstallLocation "$env:LOCALAPPDATA\WSL\isucon2026-standalone"
+wsl.exe -d isucon2026-standalone -u isucon
 ```
 
 Windowsのブラウザでは `http://app.127.0.0.1.nip.io:18090/` へアクセスできます。

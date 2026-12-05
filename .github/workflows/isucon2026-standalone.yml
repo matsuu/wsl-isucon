@@ -1,0 +1,30 @@
+name: CI - isucon2026-standalone
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - 'isucon2026-standalone/**'
+      - '.github/workflows/isucon2026-standalone.yml'
+  pull_request:
+    branches: ["main"]
+    paths:
+      - 'isucon2026-standalone/**'
+      - '.github/workflows/isucon2026-standalone.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: wsl --install --no-distribution --web-download
+        timeout-minutes: 10
+      - run: Set-ExecutionPolicy RemoteSigned -Scope Process
+      - name: build
+        run: |
+          cd isucon2026-standalone
+          .\build.ps1 isucon2026-standalone .\isucon2026-standalone
+      - name: bench
+        run: |
+          wsl.exe -d isucon2026-standalone -u isucon --cd '~' /bin/bash -c "./bench -target http://127.0.0.1:18090 -duration 25s -users 1"
