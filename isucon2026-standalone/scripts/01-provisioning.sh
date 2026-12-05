@@ -222,6 +222,13 @@ systemctl daemon-reload
 systemctl enable --now isucon-standalone-network postgresql nginx
 systemctl enable --now isureal-go@asia isureal-go@europe isureal-go@america
 systemctl enable --now isureal-haproxy isureal-router-control isureal-router
+sleep 5
+systemctl --no-pager --full status isureal-go@asia isureal-router isureal-haproxy postgresql nginx || true
+journalctl --no-pager -n 100 -u isureal-go@asia -u isureal-router -u isureal-haproxy || true
+ss -lntp
+ss -tnp
+curl -v --max-time 5 http://127.1.0.10/healthz || true
+sudo -i -u postgres psql isureal -c 'select 1' || true
 
 cp -a ${GITDIR} /home/isucon/isucon2026
 chown -R isucon:isucon /home/isucon/isucon2026

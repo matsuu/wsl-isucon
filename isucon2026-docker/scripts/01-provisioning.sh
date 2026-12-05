@@ -41,7 +41,7 @@ sed -i -e 's/- 127\.0\.0\.1:${ISUREAL_HTTP_PORT:-18090}:8080/- ${ISUREAL_HTTP_PO
   cd ${GITDIR}
   docker compose ps
   docker inspect --format '{{.Name}} {{json .State.Health}}' $(docker compose ps -q app-asia app-europe app-america)
-  docker compose exec -T app-asia sh -c 'ps -ef; ss -lntp; cat /var/log/nginx/error.log; curl -v --max-time 5 http://127.0.0.1:8080/healthz; curl -v --max-time 5 http://127.0.0.1:80/healthz' || true
+  docker compose exec -T app-asia sh -c 'ps -ef; ip route; ss -lntp; ss -tnp; pg_isready -h 172.29.4.10 -U isureal -d isureal; timeout 5 psql postgres://isureal:local-development-only@172.29.4.10/isureal -c "select 1"; cat /var/log/nginx/error.log; curl -v --max-time 5 http://127.0.0.1:8080/healthz; curl -v --max-time 5 http://127.0.0.1:80/healthz' || true
   docker compose logs --tail=100
   exit 1
 }
