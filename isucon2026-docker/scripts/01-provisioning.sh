@@ -26,6 +26,9 @@ git clone --depth=1 https://github.com/isucon/isucon2026.git ${GITDIR}
 # 開発用小規模データを生成する（本番のlargeはDBだけで約18GB）
 go -C ${GITDIR}/webapp/datagen run . -scale small
 
+# DBへはRouterを経由せず各app networkから直接接続する（WSL2のnetwork emulationを避ける）
+sed -i -e '/PEER_SUBNETS:/s/ 172\.29\.4\.0\/24//' ${GITDIR}/compose.yaml
+
 # VMの外からもアクセスできるようにする
 sed -i -e 's/- 127\.0\.0\.1:${ISUREAL_HTTP_PORT:-18090}:8080/- ${ISUREAL_HTTP_PORT:-18090}:8080/' ${GITDIR}/compose.yaml
 
