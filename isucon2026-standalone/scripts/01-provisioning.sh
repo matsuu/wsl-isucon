@@ -227,7 +227,10 @@ systemctl --no-pager --full status isureal-go@asia isureal-router isureal-haprox
 journalctl --no-pager -n 100 -u isureal-go@asia -u isureal-router -u isureal-haproxy || true
 ss -lntp
 ss -tnp
-curl -v --max-time 5 http://127.1.0.10/healthz || true
+curl -v --max-time 5 http://127.1.0.10/api/me || true
+curl -v --max-time 5 http://127.0.0.1:18090/api/me || true
+cat /run/isureal-haproxy/haproxy.cfg || true
+sysctl net.ipv4.ip_forward || true
 sudo -i -u postgres psql isureal -c 'select 1' || true
 
 cp -a ${GITDIR} /home/isucon/isucon2026

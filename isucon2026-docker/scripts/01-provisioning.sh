@@ -15,6 +15,9 @@ export HOME="/root"
 GITDIR="/home/isucon/isucon2026-docker"
 
 systemctl enable --now docker
+# Docker network間およびRouterのforwardをWSLでも有効にする
+sysctl -w net.ipv4.ip_forward=1
+systemctl restart docker
 
 # OrbStack環境では1回目は失敗するので最大2回実施する
 snap install go --channel=1.26/stable --classic || snap install go --channel=1.26/stable --classic
@@ -25,9 +28,6 @@ git clone --depth=1 https://github.com/isucon/isucon2026.git ${GITDIR}
 
 # 開発用小規模データを生成する（本番のlargeはDBだけで約18GB）
 go -C ${GITDIR}/webapp/datagen run . -scale small
-
-# DBへはRouterを経由せず各app networkから直接接続する（WSL2のnetwork emulationを避ける）
-sed -i -e '/PEER_SUBNETS:/s/ 172\.29\.4\.0\/24//' ${GITDIR}/compose.yaml
 
 # VMの外からもアクセスできるようにする
 sed -i -e 's/- 127\.0\.0\.1:${ISUREAL_HTTP_PORT:-18090}:8080/- ${ISUREAL_HTTP_PORT:-18090}:8080/' ${GITDIR}/compose.yaml
