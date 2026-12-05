@@ -33,6 +33,17 @@ go -C ${GITDIR}/webapp/datagen run . -scale small
 sed -i -e '1a\exit 0' ${GITDIR}/deploy/dev/routes.sh
 install -D -m 0644 /dev/stdin ${GITDIR}/compose.wsl.yaml <<'YAML'
 services:
+  # buildとbenchは別のWSL起動で実行され、その間にディストロが再起動する。
+  # upstreamでrestartポリシーがないサービスは再起動後に戻ってこないため、
+  # benchの入口であるrouterを含め、すべて自動で起動し直すようにする
+  router:
+    restart: unless-stopped
+  router-control:
+    restart: unless-stopped
+  haproxy:
+    restart: unless-stopped
+  digest:
+    restart: unless-stopped
   app-asia:
     networks:
       app-europe_net:
