@@ -41,10 +41,11 @@ Get-ChildItem $scriptsdir -Filter *.sh | Sort-Object -Property FullName | Foreac
 wsl.exe -t $Distro
 
 # CIのbenchは別のWSL起動として実行されるため、再起動後のservice readinessを確認する
-# haproxyのconfigは起動時（ExecStartPre）にrouterの状態から生成されるため、
-# routerのsnapshot適用を待ってからhaproxyを再起動し、configを再生成させる。
-# あわせて各試行のHTTPステータスをログに残し、失敗時に切り分けできるようにする
-wsl.exe -d $Distro -u root -- /bin/bash -c 'for i in {1..60}; do journalctl -u isureal-router --no-pager 2>/dev/null | grep -q "Router snapshot applied" && break; sleep 1; done; systemctl restart isureal-haproxy; for i in {1..60}; do code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18090/api/me || true); echo "readiness attempt $i: HTTP $code"; if [ "$code" = 401 ]; then exit 0; fi; sleep 1; done; systemctl --no-pager --full status isureal-go@asia isureal-router isureal-haproxy postgresql nginx; journalctl --no-pager -n 100 -u isureal-go@asia -u isureal-router -u isureal-haproxy; exit 1'
+# readiness.shはbenchステップでも再利用するため、ディストロ内に残しておく
+$readiness = Join-Path $PSScriptRoot "readiness.sh"
+((Get-Content $readiness) -replace "`r", "") -join "`n" | wsl.exe -d $Distro /bin/bash -c "tr -d '\r' > /root/readiness.sh"
+If ($LASTEXITCODE -ne 0) { Write-Error "Failed to copy readiness.sh into $Distro." }
+wsl.exe -d $Distro -u root -- /bin/bash -l /root/readiness.sh
 If ($LASTEXITCODE -ne 0) { Write-Error "ISUReal did not become ready after WSL restart." }
 
 Remove-Item $tarball
