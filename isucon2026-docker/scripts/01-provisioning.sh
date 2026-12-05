@@ -38,7 +38,7 @@ sed -i -e 's/- 127\.0\.0\.1:${ISUREAL_HTTP_PORT:-18090}:8080/- ${ISUREAL_HTTP_PO
   cd ${GITDIR}
   docker compose ps
   docker inspect --format '{{.Name}} {{json .State.Health}}' $(docker compose ps -q app-asia app-europe app-america)
-  docker compose exec -T app-asia sh -c 'ps -ef; curl -v --max-time 5 http://127.0.0.1:80/healthz' || true
+  docker compose exec -T app-asia sh -c 'ps -ef; ss -lntp; cat /var/log/nginx/error.log; curl -v --max-time 5 http://127.0.0.1:8080/healthz; curl -v --max-time 5 http://127.0.0.1:80/healthz' || true
   docker compose logs --tail=100
   exit 1
 }

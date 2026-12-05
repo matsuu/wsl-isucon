@@ -31,7 +31,7 @@ Get-ChildItem $scriptsdir -Filter *.sh | Sort-Object -Property FullName | Foreac
   # to bash's stdin: any command in the script that reads stdin (npm, apt, ...)
   # otherwise swallows the rest of the script, so the remaining steps are
   # skipped silently.
-  ((Get-Content $_.FullName) -replace "`r", "") -join "`n" | wsl.exe -d $Distro /bin/bash -c "cat > /root/provision.sh"
+  ((Get-Content $_.FullName) -replace "`r", "") -join "`n" | wsl.exe -d $Distro /bin/bash -c "tr -d '\r' > /root/provision.sh"
   If ($LASTEXITCODE -ne 0) { Write-Error "Failed to copy $($_.Name) into $Distro." }
   wsl.exe -d $Distro --cd /root /bin/bash -l /root/provision.sh
   If ($LASTEXITCODE -ne 0) { Write-Error "$($_.Name) failed with exit code $LASTEXITCODE." }
