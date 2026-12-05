@@ -148,7 +148,26 @@ git clone --depth=1 https://github.com/isucon/isucon2026.git ${GITDIR}
 sed -i -e 's/prepare_components: \[webapp, frontend, datagen, router, guard\]/prepare_components: [webapp, frontend, datagen, guard]/' ${ANSIBLEDIR}/group_vars/all.yml
 sed -i -e 's/GOARCH: amd64/GOARCH: "{{ lookup('\''pipe'\'', '\''dpkg --print-architecture'\'') }}"/' ${ANSIBLEDIR}/prepare.yml
 sed -i -e '/- envcheck/d' ${ANSIBLEDIR}/problem-server.yml
-sed -i -e '/path: \/home\/isucon$/,/mode: "0755"/s/mode: "0755"/owner: isucon\n      group: isucon\n      mode: "0755"/' ${ANSIBLEDIR}/roles/isucon-user/tasks/main.yml
+python3 - <<'PY'
+from pathlib import Path
+path = Path("/tmp/isucon2026/provisioning/ansible/roles/isucon-user/tasks/main.yml")
+content = path.read_text()
+old = '''- name: Allow other users to read the home directory
+  ansible.builtin.file:
+    path: /home/isucon
+    mode: "0755"
+'''
+new = '''- name: Allow other users to read the home directory
+  ansible.builtin.file:
+    path: /home/isucon
+    owner: isucon
+    group: isucon
+    mode: "0755"
+'''
+if old not in content:
+    raise SystemExit("isucon-user home directory task was not found")
+path.write_text(content.replace(old, new))
+PY
 sed -i -e 's/-scale large/-scale small/' ${ANSIBLEDIR}/roles/webapp/tasks/data.yml
 
 # amd64以外でも動作するように

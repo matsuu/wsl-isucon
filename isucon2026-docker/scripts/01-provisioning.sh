@@ -34,7 +34,12 @@ sed -i -e 's/- 127\.0\.0\.1:${ISUREAL_HTTP_PORT:-18090}:8080/- ${ISUREAL_HTTP_PO
   # 3サービスが同じイメージを並列exportすると失敗するため先に1回だけビルドする
   docker compose build app-asia
   docker compose up -d --wait
-)
+) || {
+  cd ${GITDIR}
+  docker compose ps
+  docker compose logs --tail=100
+  exit 1
+}
 
 go -C ${GITDIR}/bench build -buildvcs=false -ldflags "-s -w" -o /home/isucon/bench .
 chown -R isucon:isucon ${GITDIR} /home/isucon/bench
