@@ -29,6 +29,28 @@ git clone --depth=1 https://github.com/isucon/isucon2026.git ${GITDIR}
 # 開発用小規模データを生成する（本番のlargeはDBだけで約18GB）
 go -C ${GITDIR}/webapp/datagen run . -scale small
 
+# WSL2ではDocker bridge間forwardが機能しないため、appをpeer/DB networkへ直接接続する
+sed -i -e '1a\exit 0' ${GITDIR}/deploy/dev/routes.sh
+install -D -m 0644 /dev/stdin ${GITDIR}/compose.wsl.yaml <<'YAML'
+services:
+  app-asia:
+    networks:
+      app-europe_net:
+      app-america_net:
+      db-asia_net:
+  app-europe:
+    networks:
+      app-asia_net:
+      app-america_net:
+      db-asia_net:
+  app-america:
+    networks:
+      app-asia_net:
+      app-europe_net:
+      db-asia_net:
+YAML
+export COMPOSE_FILE=${GITDIR}/compose.yaml:${GITDIR}/compose.wsl.yaml
+
 # VMの外からもアクセスできるようにする
 sed -i -e 's/- 127\.0\.0\.1:${ISUREAL_HTTP_PORT:-18090}:8080/- ${ISUREAL_HTTP_PORT:-18090}:8080/' ${GITDIR}/compose.yaml
 

@@ -40,5 +40,9 @@ Get-ChildItem $scriptsdir -Filter *.sh | Sort-Object -Property FullName | Foreac
 
 wsl.exe -t $Distro
 
+# CIのbenchは別のWSL起動として実行されるため、再起動後のservice readinessを確認する
+wsl.exe -d $Distro -u root -- /bin/bash -c 'for i in {1..60}; do code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18090/api/me || true); if [ "$code" = 401 ]; then exit 0; fi; sleep 1; done; systemctl --no-pager --full status isureal-go@asia isureal-router isureal-haproxy postgresql nginx; journalctl --no-pager -n 100 -u isureal-go@asia -u isureal-router -u isureal-haproxy; exit 1'
+If ($LASTEXITCODE -ne 0) { Write-Error "ISUReal did not become ready after WSL restart." }
+
 Remove-Item $tarball
 #
