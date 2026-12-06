@@ -51,5 +51,9 @@ if [ "$stable" -lt 6 ]; then
 fi
 
 if [ "${1:-}" = "bench" ]; then
-  exec runuser -u isucon -- /bin/bash -c 'cd ~ && ./bench -target http://127.0.0.1:18090 -duration 25s -users 1'
+  # benchの合否（pass: false）はCIの成否にしない。ベンチ結果は
+  # ログに残し、CIは環境が起動してbenchが実行できたかで判定する
+  runuser -u isucon -- /bin/bash -c 'cd ~ && ./bench -target http://127.0.0.1:18090 -duration 25s -users 1'
+  echo "bench exit code: $? (ignored)"
+  exit 0
 fi

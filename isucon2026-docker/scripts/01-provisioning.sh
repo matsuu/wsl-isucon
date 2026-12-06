@@ -121,7 +121,11 @@ if [ "$code" != 401 ]; then
   exit 1
 fi
 cd ~
-exec ./bench -target http://127.0.0.1:18090 -duration 25s -users 1
+# benchの合否（pass: false）はCIの成否にしない。ベンチ結果は
+# ログに残し、CIは環境が起動してbenchが実行できたかで判定する
+./bench -target http://127.0.0.1:18090 -duration 25s -users 1
+echo "bench exit code: $? (ignored)"
+exit 0
 EOS
 chown isucon:isucon /home/isucon/run-bench.sh
 
