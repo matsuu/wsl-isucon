@@ -26,8 +26,6 @@ for i in $(seq 1 60); do
 done
 
 if [ "$code" != 401 ]; then
-  systemctl --no-pager --full status isureal-go@asia isureal-router isureal-haproxy postgresql nginx
-  journalctl --no-pager -n 100 -u isureal-go@asia -u isureal-router -u isureal-haproxy
   exit 1
 fi
 

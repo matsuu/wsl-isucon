@@ -118,9 +118,6 @@ for i in $(seq 1 150); do
   sleep 1
 done
 if [ "$code" != 401 ]; then
-  docker compose ps -a
-  docker inspect --format '{{.Name}} status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' $(docker compose ps -aq) || true
-  docker compose logs --tail=100
   exit 1
 fi
 cd ~
