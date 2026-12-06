@@ -93,19 +93,26 @@ for i in $(seq 1 60); do
   docker info >/dev/null 2>&1 && break
   sleep 1
 done
+cd /home/isucon/isucon2026-docker
+export COMPOSE_FILE=compose.yaml:compose.wsl.yaml
 code=""
-for i in $(seq 1 120); do
+for i in $(seq 1 150); do
   code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18090/api/me || true)
   echo "readiness attempt $i: HTTP $code"
   if [ "$code" = 401 ]; then
     break
   fi
+  # 待っても応答しない場合は、network_mode: service:router の従属
+  # コンテナ（haproxy等）がrouterの再起動に追随できていない可能性が
+  # あるため、compose upで作り直す
+  if [ $((i % 30)) -eq 0 ]; then
+    docker compose up -d --wait --wait-timeout 90 || true
+  fi
   sleep 1
 done
 if [ "$code" != 401 ]; then
-  cd /home/isucon/isucon2026-docker
-  export COMPOSE_FILE=compose.yaml:compose.wsl.yaml
-  docker compose ps
+  docker compose ps -a
+  docker inspect --format '{{.Name}} status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' $(docker compose ps -aq) || true
   docker compose logs --tail=100
   exit 1
 fi
