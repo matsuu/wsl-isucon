@@ -82,6 +82,38 @@ sed -i -e 's/- 127\.0\.0\.1:${ISUREAL_HTTP_PORT:-18090}:8080/- ${ISUREAL_HTTP_PO
 go -C ${GITDIR}/bench build -buildvcs=false -ldflags "-s -w" -o /home/isucon/bench .
 chown -R isucon:isucon ${GITDIR} /home/isucon/bench
 
+# benchはbuildとは別のWSL起動で実行される。再起動でコンテナが自動起動
+# し直すのを待ち、入口が応答してからbenchを実行する。
+# 引数経由のbash -cでは$変数や$(...)が途中で展開されてしまうため、
+# provisioning scriptsと同様にファイルとして配置する
+install -D -m 0755 /dev/stdin /home/isucon/run-bench.sh <<'EOS'
+#!/bin/bash
+set -u
+for i in $(seq 1 60); do
+  docker info >/dev/null 2>&1 && break
+  sleep 1
+done
+code=""
+for i in $(seq 1 120); do
+  code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18090/api/me || true)
+  echo "readiness attempt $i: HTTP $code"
+  if [ "$code" = 401 ]; then
+    break
+  fi
+  sleep 1
+done
+if [ "$code" != 401 ]; then
+  cd /home/isucon/isucon2026-docker
+  export COMPOSE_FILE=compose.yaml:compose.wsl.yaml
+  docker compose ps
+  docker compose logs --tail=100
+  exit 1
+fi
+cd ~
+exec ./bench -target http://127.0.0.1:18090 -duration 25s -users 1
+EOS
+chown isucon:isucon /home/isucon/run-bench.sh
+
 snap remove go
 
 echo ok

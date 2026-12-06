@@ -27,4 +27,4 @@ jobs:
           .\build.ps1 isucon2026-docker .\isucon2026-docker
       - name: bench
         run: |
-          wsl.exe -d isucon2026-docker -u isucon -- /bin/bash -c "for i in {1..60}; do docker info >/dev/null 2>&1 && break; sleep 1; done; cd /home/isucon/isucon2026-docker && COMPOSE_FILE=compose.yaml:compose.wsl.yaml docker compose up -d --wait && cd ~ && ./bench -target http://127.0.0.1:18090 -duration 25s -users 1"
+          wsl.exe -d isucon2026-docker -u isucon -- /bin/bash -l /home/isucon/run-bench.sh
