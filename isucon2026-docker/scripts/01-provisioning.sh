@@ -108,6 +108,13 @@ for i in $(seq 1 150); do
   if [ $((i % 30)) -eq 0 ]; then
     docker compose up -d --wait --wait-timeout 90 || true
   fi
+  # compose upでも直らない場合は、旧コンテナの固定IP割り当てが
+  # dockerd内に残っている可能性があるため、ネットワークごと
+  # 解放してから作り直す
+  if [ "$i" -eq 75 ]; then
+    docker compose down || true
+    docker compose up -d --wait --wait-timeout 120 || true
+  fi
   sleep 1
 done
 if [ "$code" != 401 ]; then
