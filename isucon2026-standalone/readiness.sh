@@ -29,6 +29,27 @@ if [ "$code" != 401 ]; then
   exit 1
 fi
 
+# 401が一度返っただけではhaproxyのhealth checkが揃いきっていない
+# 場合がある。その状態でbenchを始めると負荷走行中にエラーが出やすい
+# ため、401が安定して返り続けることを確認してから次へ進む
+stable=0
+for i in $(seq 1 24); do
+  code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18090/api/me || true)
+  echo "stability attempt $i: HTTP $code"
+  if [ "$code" = 401 ]; then
+    stable=$((stable + 1))
+    if [ "$stable" -ge 6 ]; then
+      break
+    fi
+  else
+    stable=0
+  fi
+  sleep 5
+done
+if [ "$stable" -lt 6 ]; then
+  exit 1
+fi
+
 if [ "${1:-}" = "bench" ]; then
   exec runuser -u isucon -- /bin/bash -c 'cd ~ && ./bench -target http://127.0.0.1:18090 -duration 25s -users 1'
 fi
