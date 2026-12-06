@@ -14,5 +14,6 @@ ISUCONの環境をWSL2上に構築するスクリプト
 | ISUCON12 | [matsuu/wsl-isucon/isucon12-qualify](https://github.com/matsuu/wsl-isucon/blob/main/isucon12-qualify) | [matsuu/wsl-isucon/isucon12-final](https://github.com/matsuu/wsl-isucon/blob/main/isucon12-final) |
 | ISUCON13 | | [matsuu/wsl-isucon/isucon13](https://github.com/matsuu/wsl-isucon/blob/main/isucon13) |
 | ISUCON14 | | [matsuu/wsl-isucon/isucon14](https://github.com/matsuu/wsl-isucon/blob/main/isucon14) |
+| ISUCON2026 | | [Docker](https://github.com/matsuu/wsl-isucon/blob/main/isucon2026-docker) / [standalone](https://github.com/matsuu/wsl-isucon/blob/main/isucon2026-standalone) |
 
 * ISUCON 事前講習2021 [kjmkznr/wsl-isucon11-prior](https://github.com/kjmkznr/wsl-isucon11-prior)

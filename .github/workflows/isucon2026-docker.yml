@@ -1,0 +1,30 @@
+name: CI - isucon2026-docker
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - 'isucon2026-docker/**'
+      - '.github/workflows/isucon2026-docker.yml'
+  pull_request:
+    branches: ["main"]
+    paths:
+      - 'isucon2026-docker/**'
+      - '.github/workflows/isucon2026-docker.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: wsl --install --no-distribution --web-download
+        timeout-minutes: 10
+      - run: Set-ExecutionPolicy RemoteSigned -Scope Process
+      - name: build
+        run: |
+          cd isucon2026-docker
+          .\build.ps1 isucon2026-docker .\isucon2026-docker
+      - name: bench
+        run: |
+          wsl.exe -d isucon2026-docker -u isucon -- /bin/bash -l /home/isucon/run-bench.sh
